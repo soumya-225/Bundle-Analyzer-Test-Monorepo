@@ -3,8 +3,12 @@
     {
       "name": "main",
       "notifications": {
-        "teamsWebhookUrls": ["https://default52bc7e2266314c889c4f9c115c1861.48.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/407c47cc4b1a4e8cbbbf7c9f26fa20bd/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=TorXZaIbw5gQJVv3xWwdXlgbhx3caLsVmtVuLhOMbTA"],
+        "teamsWebhookUrls": ["${TEAMS_WEBHOOK_URL}"],
         "recipients": ["mobile-team"]
+      },
+      "retention": {
+        "maxSnapshots": 90,
+        "maxAgeDays": 180
       }
     }
   ],
@@ -79,12 +83,20 @@
   },
   "reporting": {
     "outputDir": ".bundle-analyzer/output",
+    "pagesBaseUrl": "",
     "retention": {
       "maxReports": 180
     }
   },
   "notifications": {
-    "enabled": false
+    "enabled": true,
+    "teamsWebhookUrls": ["${TEAMS_WEBHOOK_URL}"],
+    "recipients": ["mobile-platform"],
+    "statusColors": {
+      "OK": "Good",
+      "WARN": "Warning",
+      "FAIL": "Attention"
+    }
   },
   "pipeline": {
     "activeBranch": "main",

@@ -2667,7 +2667,7 @@ __metadata:
     "@babel/preset-typescript": ^7.26.0
     "@react-native/babel-preset": 0.76.9
     "@react-native/metro-config": 0.76.9
-    bundle-analyzer: "file:../Bundle Analyzer"
+    bundle-analyzer: "file:./vendor/bundle-analyzer-0.1.0.tgz"
     metro: 0.81.4
     metro-config: 0.81.4
     react: 18.3.1
@@ -2676,9 +2676,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"bundle-analyzer@file:../Bundle Analyzer::locator=bundle-analyzer-test-monorepo%40workspace%3A.":
+"bundle-analyzer@file:./vendor/bundle-analyzer-0.1.0.tgz::locator=bundle-analyzer-test-monorepo%40workspace%3A.":
   version: 0.1.0
-  resolution: "bundle-analyzer@file:../Bundle Analyzer#../Bundle Analyzer::hash=2fa480&locator=bundle-analyzer-test-monorepo%40workspace%3A."
+  resolution: "bundle-analyzer@file:./vendor/bundle-analyzer-0.1.0.tgz::locator=bundle-analyzer-test-monorepo%40workspace%3A."
   dependencies:
     chart.js: ^4.4.9
     commander: ^13.1.0
@@ -2698,7 +2698,7 @@ __metadata:
       optional: true
   bin:
     bundle-analyzer: ./dist/cli/index.js
-  checksum: fc028b510bc8ff5ce6497d7bccda6eb56f9a850838b2fc153fb17589a92db1e9f2c0aefd2190250f22ae89119e5e7d4398b72ccf5fa5533ca96552e336a649f5
+  checksum: 16571c0c08876a63925beb902b51f52f983c7a957f663a04b9509849072ebe35c7868a1762389478016d84605574a885ac6976af0bddbb7133156c66004f2226
   languageName: node
   linkType: hard
 

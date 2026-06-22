@@ -1,0 +1,67 @@
+stages:
+  - analyze
+  - publish
+
+variables:
+  GIT_DEPTH: 0
+  YARN_ENABLE_IMMUTABLE_INSTALLS: "true"
+
+.bundle-analyzer-base:
+  image: node:20
+  before_script:
+    - corepack enable
+    - git config user.email "${GITLAB_USER_EMAIL:-ci@gitlab.com}"
+    - git config user.name "${GITLAB_USER_NAME:-GitLab CI}"
+    - git remote set-url origin "https://gitlab-ci-token:${GITLAB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+    - node scripts/prepare-ci-config.mjs
+    - YARN_CHECKSUM_BEHAVIOR=update yarn install
+
+
+bundle-analyzer-run:
+  extends: .bundle-analyzer-base
+  stage: analyze
+  script:
+    - yarn bundle-analyzer validate-config
+    - yarn bundle-analyzer run
+  artifacts:
+    paths:
+      - .bundle-analyzer/output/
+    expire_in: 1 week
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+
+bundle-analyzer-publish-history:
+  extends: .bundle-analyzer-base
+  stage: publish
+  needs:
+    - bundle-analyzer-run
+  script:
+    - yarn bundle-analyzer prune-history
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+
+bundle-analyzer-publish-pages:
+  extends: .bundle-analyzer-base
+  stage: publish
+  needs:
+    - bundle-analyzer-run
+  script:
+    - mkdir -p public
+    - cp -r .bundle-analyzer/output/reports/* public/ 2>/dev/null || true
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+
+pages:
+  stage: publish
+  needs:
+    - bundle-analyzer-publish-pages
+  script:
+    - echo "Pages deployed from artifacts"
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
