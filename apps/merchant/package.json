@@ -1,0 +1,11 @@
+{
+  "name": "merchant-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "@ba-test/sdk": "workspace:*",
+    "lodash": "4.17.21",
+    "lodash-legacy": "npm:lodash@4.17.20"
+  }
+}

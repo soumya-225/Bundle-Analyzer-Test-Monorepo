@@ -1,0 +1,30 @@
+{
+  "name": "bundle-analyzer-test-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "analyze": "bundle-analyzer run --config bundle-analyzer.config.yml --branch main --skip-notify --skip-history-push",
+    "validate": "bundle-analyzer validate-config --config bundle-analyzer.config.yml"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-native": "0.76.9"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@babel/preset-env": "^7.26.0",
+    "@babel/preset-react": "^7.26.0",
+    "@babel/preset-typescript": "^7.26.0",
+    "@react-native/babel-preset": "0.76.9",
+    "@react-native/metro-config": "0.76.9",
+    "bundle-analyzer": "file:../Bundle Analyzer",
+    "metro": "0.81.4",
+    "metro-config": "0.81.4",
+    "typescript": "^5.8.3"
+  },
+  "packageManager": "yarn@3.6.4"
+}
