@@ -1,0 +1,102 @@
+{
+  "branches": [
+    {
+      "name": "main",
+      "notifications": {
+        "teamsWebhookUrls": ["https://default52bc7e2266314c889c4f9c115c1861.48.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/407c47cc4b1a4e8cbbbf7c9f26fa20bd/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=TorXZaIbw5gQJVv3xWwdXlgbhx3caLsVmtVuLhOMbTA"],
+        "recipients": ["mobile-team"]
+      }
+    }
+  ],
+  "apps": [
+    {
+      "name": "consumer-app",
+      "path": "apps/consumer",
+      "bundler": "metro",
+      "entry": "index.js",
+      "metroConfig": "apps/consumer/metro.config.js",
+      "platforms": ["ios", "android"],
+      "variants": ["js"],
+      "budgetBytes": 5242880,
+      "thresholds": {
+        "totalSizeWarnPercent": 5,
+        "totalSizeFailPercent": 10
+      }
+    },
+    {
+      "name": "merchant-app",
+      "path": "apps/merchant",
+      "bundler": "metro",
+      "entry": "index.js",
+      "metroConfig": "apps/merchant/metro.config.js",
+      "platforms": ["ios", "android"],
+      "variants": ["js"],
+      "budgetBytes": 4194304
+    }
+  ],
+  "thresholds": {
+    "totalSizeWarnPercent": 3,
+    "totalSizeFailPercent": 8,
+    "totalSizeWarnBytes": 51200,
+    "totalSizeFailBytes": 102400,
+    "moduleDeltaWarnBytes": 5120,
+    "moduleDeltaFailBytes": 25600,
+    "newDependencySizeBytes": 50000,
+    "modules": {
+      "lodash": {
+        "moduleDeltaWarnBytes": 2048,
+        "moduleDeltaFailBytes": 10240
+      }
+    }
+  },
+  "insights": {
+    "duplicateDetection": true,
+    "unusedDependencies": true,
+    "deadCode": true,
+    "assetJsSplit": true,
+    "crossAppImpact": true,
+    "suggestedFixes": true,
+    "budgetIndicators": true,
+    "commitAttribution": true
+  },
+  "concurrency": 1,
+  "sharding": {
+    "enabled": false,
+    "shardCount": 4,
+    "shardIndex": 0
+  },
+  "caching": {
+    "enabled": false,
+    "metroCacheDir": ".metro-cache"
+  },
+  "history": {
+    "branch": "bundle-history",
+    "pushEnabled": false,
+    "retention": {
+      "maxSnapshots": 90,
+      "maxAgeDays": 180
+    }
+  },
+  "reporting": {
+    "outputDir": ".bundle-analyzer/output",
+    "retention": {
+      "maxReports": 180
+    }
+  },
+  "notifications": {
+    "enabled": false
+  },
+  "pipeline": {
+    "activeBranch": "main",
+    "pipelineId": "",
+    "notify": false,
+    "pushHistory": false
+  },
+  "regenerate": {
+    "runId": ""
+  },
+  "dependencyLookup": {
+    "package": ""
+  },
+  "repoRoot": "."
+}

@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "main": "index.js",
+  "devDependencies": {
+    "ts-prune": "^0.10.3"
+  },
   "dependencies": {
     "@ba-test/sdk": "workspace:*",
     "axios": "^1.7.9",
