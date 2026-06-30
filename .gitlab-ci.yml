@@ -1,21 +1,10 @@
-# include:
-#   - local: .gitlab/bundle-analyzer.yml
+include:
+  - local: .gitlab/bundle-analyzer.yml
 
-# variables:
-#   GIT_DEPTH: 0
-#   BUNDLE_ANALYZER_CONFIG: config.json
-#   YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
+variables:
+  GIT_DEPTH: 0
+  BUNDLE_ANALYZER_CONFIG: config.json
+  YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
 
 stages:
   - bundle
-
-bundle-smoke:
-  image: node:20
-  stage: bundle
-  before_script:
-    - corepack enable
-    - yarn install
-  script:
-    - npx ai-bundle-analyzer validate-config --config config.json
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "push"
