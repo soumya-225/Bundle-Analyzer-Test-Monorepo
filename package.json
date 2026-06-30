@@ -26,7 +26,7 @@
     "@babel/preset-typescript": "^7.26.0",
     "@react-native/babel-preset": "0.76.9",
     "@react-native/metro-config": "0.76.9",
-    "ai-bundle-analyzer": "file:./vendor/ai-bundle-analyzer-0.1.0.tgz",
+    "ai-bundle-analyzer": "file:./vendor/ai-bundle-analyzer-0.1.1.tgz",
     "metro": "0.81.4",
     "metro-config": "0.81.4",
     "typescript": "^5.8.3"
