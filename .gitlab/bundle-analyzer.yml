@@ -5,13 +5,19 @@
 #     - local: .gitlab/bundle-analyzer.yml
 #   variables:
 #     BUNDLE_ANALYZER_CONFIG: config.json
+#
+# NOTE: Dotenv variables (BUNDLE_ROUTING from routing.env) cannot be used in
+# rules:if — GitLab evaluates rules before jobs run. Downstream jobs always
+# run on MR and read routing.json internally instead.
 
 workflow:
   auto_cancel:
     on_new_commit: interruptible
 
 stages:
-  - bundle
+  - route
+  - analyze
+  - gatekeeper
 
 .bundle-analyzer-base:
   image: node:20
@@ -19,16 +25,14 @@ stages:
   variables:
     BUNDLE_ANALYZER_CONFIG: config.json
   before_script:
-  - corepack enable
-  - yarn install
-  - npx ai-bundle-analyzer validate-config --config $BUNDLE_ANALYZER_CONFIG
-    # - npm ci --ignore-scripts 2>/dev/null || yarn install --immutable 2>/dev/null || yarn install
-    # - npx ai-bundle-analyzer validate-config --config $BUNDLE_ANALYZER_CONFIG
+    - corepack enable
+    - yarn install
+    - npx ai-bundle-analyzer validate-config --config $BUNDLE_ANALYZER_CONFIG
 
 # Trunk — push to main only: build all apps and upload baselines
 bundle-trunk:
   extends: .bundle-analyzer-base
-  stage: bundle
+  stage: route
   script:
     - npx ai-bundle-analyzer trunk --config $BUNDLE_ANALYZER_CONFIG
   artifacts:
@@ -41,7 +45,7 @@ bundle-trunk:
 # MR routing — detect changes, classify significance, write routing.json
 bundle-route:
   extends: .bundle-analyzer-base
-  stage: bundle
+  stage: route
   script:
     - npx ai-bundle-analyzer route --config $BUNDLE_ANALYZER_CONFIG
   artifacts:
@@ -54,10 +58,10 @@ bundle-route:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-# MR analyze — auto when routing=build
+# MR analyze — always runs; skips internally when routing=skip/manual-trigger
 bundle-analyze:
   extends: .bundle-analyzer-base
-  stage: bundle
+  stage: analyze
   needs:
     - job: bundle-route
       artifacts: true
@@ -73,42 +77,39 @@ bundle-analyze:
       - node_modules/.cache/metro
       - .rspack-cache
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $BUNDLE_ROUTING == "build"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-# MR manual override — for manual-trigger or skip override
+# MR manual override — force build on skip/manual-trigger paths
 bundle-analyze-manual:
   extends: bundle-analyze
-  needs:
-    - job: bundle-route
-      artifacts: true
   when: manual
   allow_failure: true
+  script:
+    - npx ai-bundle-analyzer analyze --config $BUNDLE_ANALYZER_CONFIG --force
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && ($BUNDLE_ROUTING == "manual-trigger" || $BUNDLE_ROUTING == "skip")
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-# MR skip report
+# MR skip report — always runs; no-ops internally when routing=build
 bundle-report-skip:
   extends: .bundle-analyzer-base
-  stage: bundle
+  stage: analyze
   needs:
     - job: bundle-route
       artifacts: true
   script:
     - npx ai-bundle-analyzer report-skip --config $BUNDLE_ANALYZER_CONFIG
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $BUNDLE_ROUTING == "skip"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-# Required check resolver — always runs
+# Required check resolver — always runs after analyze stage
 bundle-gatekeeper:
   extends: .bundle-analyzer-base
-  stage: bundle
+  stage: gatekeeper
   needs:
     - job: bundle-route
       artifacts: true
-      optional: true
     - job: bundle-analyze
       artifacts: true
-      optional: true
     - job: bundle-report-skip
       optional: true
   when: always
