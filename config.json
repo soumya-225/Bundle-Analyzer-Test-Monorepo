@@ -1,0 +1,64 @@
+{
+  "repoRoot": ".",
+  "baselineBranch": "main",
+  "gitlab": {
+    "projectId": "${CI_PROJECT_ID}",
+    "apiUrl": "${CI_API_V4_URL}",
+    "tokenEnvVar": "GITLAB_TOKEN",
+    "packageName": "bundle-baselines"
+  },
+  "apps": [
+    {
+      "name": "consumer-app",
+      "path": "apps/consumer",
+      "bundler": "metro",
+      "entry": "index.js",
+      "metroConfig": "apps/consumer/metro.config.js",
+      "platforms": ["ios", "android"],
+      "changePaths": ["apps/consumer/**", "packages/sdk/**"],
+      "knownLargeDependencies": ["lodash", "axios"],
+      "thresholds": {
+        "index.android.bundle": { "maxIncreasePercent": 5, "maxIncreaseKB": 50 },
+        "index.ios.bundle": { "maxIncreasePercent": 5, "maxIncreaseKB": 50 }
+      }
+    },
+    {
+      "name": "merchant-app",
+      "path": "apps/merchant",
+      "bundler": "metro",
+      "entry": "index.js",
+      "metroConfig": "apps/merchant/metro.config.js",
+      "platforms": ["ios", "android"],
+      "changePaths": ["apps/merchant/**", "packages/sdk/**"],
+      "knownLargeDependencies": ["lodash"],
+      "thresholds": {
+        "index.android.bundle": { "maxIncreasePercent": 5, "maxIncreaseKB": 50 },
+        "index.ios.bundle": { "maxIncreasePercent": 5, "maxIncreaseKB": 50 }
+      }
+    }
+  ],
+  "changeDetection": {
+    "globalPaths": ["**/metro.config.js", "**/rspack.config.js", "**/webpack.config.js"],
+    "lockfiles": ["package.json", "yarn.lock", "package-lock.json"]
+  },
+  "significanceClassifier": {
+    "enabled": true,
+    "shadowMode": true,
+    "provider": "google",
+    "model": "gemini-2.5-flash",
+    "apiKeyEnvVar": "GEMINI_API_KEY",
+    "timeoutMs": 10000,
+    "skipConfidenceThreshold": 0.9,
+    "manualTriggerConfidenceRange": [0.6, 0.9],
+    "maxFilesPerCall": 20
+  },
+  "behavior": {
+    "onMissingBaseline": "warn-and-use-latest",
+    "onThresholdExceeded": "warn",
+    "concurrency": 1
+  },
+  "caching": {
+    "metroCacheDir": "node_modules/.cache/metro",
+    "webpackCacheDir": ".rspack-cache"
+  }
+}

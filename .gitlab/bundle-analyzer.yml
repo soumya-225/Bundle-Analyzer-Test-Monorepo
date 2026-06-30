@@ -1,0 +1,118 @@
+# AI Bundle Analyzer — GitLab CI template
+# Include in your monorepo root .gitlab-ci.yml:
+#
+#   include:
+#     - local: .gitlab/bundle-analyzer.yml
+#   variables:
+#     BUNDLE_ANALYZER_CONFIG: config.json
+
+workflow:
+  auto_cancel:
+    on_new_commit: interruptible
+
+stages:
+  - bundle
+
+.bundle-analyzer-base:
+  image: node:20
+  interruptible: true
+  variables:
+    BUNDLE_ANALYZER_CONFIG: config.json
+  before_script:
+  - corepack enable
+  - yarn install
+  - npx ai-bundle-analyzer validate-config --config $BUNDLE_ANALYZER_CONFIG
+    # - npm ci --ignore-scripts 2>/dev/null || yarn install --immutable 2>/dev/null || yarn install
+    # - npx ai-bundle-analyzer validate-config --config $BUNDLE_ANALYZER_CONFIG
+
+# Trunk — push to main only: build all apps and upload baselines
+bundle-trunk:
+  extends: .bundle-analyzer-base
+  stage: bundle
+  script:
+    - npx ai-bundle-analyzer trunk --config $BUNDLE_ANALYZER_CONFIG
+  artifacts:
+    paths:
+      - .bundle-analyzer/
+    expire_in: 1 week
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
+
+# MR routing — detect changes, classify significance, write routing.json
+bundle-route:
+  extends: .bundle-analyzer-base
+  stage: bundle
+  script:
+    - npx ai-bundle-analyzer route --config $BUNDLE_ANALYZER_CONFIG
+  artifacts:
+    reports:
+      dotenv: .bundle-analyzer/routing.env
+    paths:
+      - .bundle-analyzer/routing.json
+      - .bundle-analyzer/routing.env
+    expire_in: 1 day
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# MR analyze — auto when routing=build
+bundle-analyze:
+  extends: .bundle-analyzer-base
+  stage: bundle
+  needs:
+    - job: bundle-route
+      artifacts: true
+  script:
+    - npx ai-bundle-analyzer analyze --config $BUNDLE_ANALYZER_CONFIG
+  artifacts:
+    paths:
+      - .bundle-analyzer/
+    expire_in: 1 week
+  cache:
+    key: bundler-$CI_COMMIT_REF_SLUG
+    paths:
+      - node_modules/.cache/metro
+      - .rspack-cache
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $BUNDLE_ROUTING == "build"
+
+# MR manual override — for manual-trigger or skip override
+bundle-analyze-manual:
+  extends: bundle-analyze
+  needs:
+    - job: bundle-route
+      artifacts: true
+  when: manual
+  allow_failure: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && ($BUNDLE_ROUTING == "manual-trigger" || $BUNDLE_ROUTING == "skip")
+
+# MR skip report
+bundle-report-skip:
+  extends: .bundle-analyzer-base
+  stage: bundle
+  needs:
+    - job: bundle-route
+      artifacts: true
+  script:
+    - npx ai-bundle-analyzer report-skip --config $BUNDLE_ANALYZER_CONFIG
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $BUNDLE_ROUTING == "skip"
+
+# Required check resolver — always runs
+bundle-gatekeeper:
+  extends: .bundle-analyzer-base
+  stage: bundle
+  needs:
+    - job: bundle-route
+      artifacts: true
+      optional: true
+    - job: bundle-analyze
+      artifacts: true
+      optional: true
+    - job: bundle-report-skip
+      optional: true
+  when: always
+  script:
+    - npx ai-bundle-analyzer gatekeeper --config $BUNDLE_ANALYZER_CONFIG
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
