@@ -6,6 +6,9 @@
 #   BUNDLE_ANALYZER_CONFIG: config.json
 #   YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
 
+stages:
+  - bundle
+
 bundle-smoke:
   image: node:20
   stage: bundle
