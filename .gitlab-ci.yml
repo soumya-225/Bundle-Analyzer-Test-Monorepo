@@ -1,6 +1,44 @@
 include:
   - local: .gitlab/bundle-analyzer.yml
 
+debug_llm_http_post:
+  image: curlimages/curl:latest
+  stage: test
+  script:
+    - echo "DNS check"
+    - nslookup intuitionx-llm-router-v2.prod0-k8singress-pz-intuition3.sprinklr.com || true
+
+    - echo "GET check - expecting 405 or some HTTP response"
+    - |
+      curl -v --connect-timeout 10 --max-time 30 \
+        "http://intuitionx-llm-router-v2.prod0-k8singress-pz-intuition3.sprinklr.com/chat-completion" || true
+
+    - echo "POST check"
+    - |
+      curl -v --connect-timeout 10 --max-time 60 \
+        "http://intuitionx-llm-router-v2.prod0-k8singress-pz-intuition3.sprinklr.com/chat-completion" \
+        -H "Content-Type: application/json" \
+        -H "Accept: application/json" \
+        -H "User-Agent: Simple-LLM-Tool/1.0.0" \
+        -H "Cache-Control: no-cache" \
+        -d '{
+          "client_identifier": "spr-mobile-dev",
+          "provider": "GOOGLE_BARD",
+          "model": "gemini-2.5-flash",
+          "max_completion_tokens": 128,
+          "partner_id": 9015,
+          "temperature": 1,
+          "tracking_params": {
+            "feature": "CLIENT_STRINGS_LOCALISATION"
+          },
+          "messages": [
+            {
+              "role": "user",
+              "content": "Say hello in one sentence."
+            }
+          ]
+        }' || true
+
 variables:
   GIT_DEPTH: 0
   BUNDLE_ANALYZER_CONFIG: config.json
