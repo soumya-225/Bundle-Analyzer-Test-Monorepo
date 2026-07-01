@@ -3,7 +3,7 @@ include:
 
 debug_llm_http_post:
   image: curlimages/curl:latest
-  stage: test
+  stage: route
   script:
     - echo "DNS check"
     - nslookup intuitionx-llm-router-v2.prod0-k8singress-pz-intuition3.sprinklr.com || true
