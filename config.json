@@ -43,19 +43,29 @@
   },
   "significanceClassifier": {
     "enabled": true,
-    "shadowMode": true,
-    "provider": "google",
-    "model": "gemini-2.5-flash",
-    "apiKeyEnvVar": "GEMINI_API_KEY",
-    "timeoutMs": 10000,
+    "shadowMode": false,
+    "provider": "org",
+    "timeoutMs": 120000,
     "skipConfidenceThreshold": 0.9,
     "manualTriggerConfidenceRange": [0.6, 0.9],
-    "maxFilesPerCall": 20
+    "maxFilesPerCall": 20,
+    "org": {
+      "provider": "GOOGLE_BARD",
+      "modelName": "gemini-2.5-flash",
+      "partnerId": 66000000,
+      "hostname": "intuitionx-llm-router-v2.qa6-k8singress-intuition-gke.sprinklr.com",
+      "path": "/chat-completion",
+      "maxCompletionTokens": 16384,
+      "maxContextLength": 1000000,
+      "clientIdentifier": "spr-mobile-dev",
+      "trackingFeature": "MOBILE_TEAM_DEVELOPMENT"
+    }
   },
   "behavior": {
     "onMissingBaseline": "warn-and-use-latest",
     "onThresholdExceeded": "warn",
-    "concurrency": 1
+    "concurrency": 1,
+    "enableNarrative": false
   },
   "caching": {
     "metroCacheDir": "node_modules/.cache/metro",
