@@ -28,6 +28,7 @@ debug_llm_public_endpoint:
             }
           ]
         }'
+        
 variables:
   GIT_DEPTH: 0
   BUNDLE_ANALYZER_CONFIG: config.json
