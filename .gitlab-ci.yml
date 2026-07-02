@@ -8,7 +8,7 @@ debug_llm_public_endpoint:
   script:
     - |
       curl -v --connect-timeout 10 --max-time 60 \
-        "http://prod0-intuitionx-llm-router-v2.sprinklr.com/chat-completion" \
+        "http://intuitionx-llm-router-v2.prod0-k8singress-pz-intuition3.sprinklr.com/chat-completion" \
         -H "Content-Type: application/json" \
         -H "Accept: application/json" \
         -d '{
