@@ -1,51 +1,10 @@
 include:
   - local: .gitlab/bundle-analyzer.yml
 
-debug_llm_qa6_endpoint:
-  image: curlimages/curl:latest
-  stage: route
-  allow_failure: true
-  script:
-    - echo "DNS check"
-    - nslookup intuitionx-llm-router-v2.qa6-k8singress-intuition-gke.sprinklr.com || true
-
-    - echo "GET check"
-    - |
-      curl -v --connect-timeout 10 --max-time 30 \
-        "http://intuitionx-llm-router-v2.qa6-k8singress-intuition-gke.sprinklr.com/chat-completion" || true
-
-    - echo "POST check"
-    - |
-      curl -v --connect-timeout 10 --max-time 60 \
-        "http://intuitionx-llm-router-v2.qa6-k8singress-intuition-gke.sprinklr.com/chat-completion" \
-        -H "Content-Type: application/json" \
-        -H "Accept: application/json" \
-        -H "User-Agent: Simple-LLM-Tool/1.0.0" \
-        -H "Cache-Control: no-cache" \
-        -d '{
-          "client_identifier": "spr-mobile-dev",
-          "provider": "GOOGLE_BARD",
-          "model": "gemini-2.5-flash",
-          "max_completion_tokens": 128,
-          "partner_id": 66000000,
-          "temperature": 1,
-          "tracking_params": {
-            "feature": "MOBILE_TEAM_DEVELOPMENT"
-          },
-          "messages": [
-            {
-              "role": "user",
-              "content": "Say hello in one sentence."
-            }
-          ]
-        }' || true
-        
 variables:
   GIT_DEPTH: 0
   BUNDLE_ANALYZER_CONFIG: config.json
   YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
 
 stages:
-  - route
-  - analyze
-  - gatekeeper
+  - bundle
