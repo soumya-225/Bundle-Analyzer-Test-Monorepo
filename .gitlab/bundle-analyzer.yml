@@ -6,18 +6,14 @@
 #   variables:
 #     BUNDLE_ANALYZER_CONFIG: config.json
 #
-# NOTE: Dotenv variables (BUNDLE_ROUTING from routing.env) cannot be used in
-# rules:if — GitLab evaluates rules before jobs run. Downstream jobs always
-# run on MR and read routing.json internally instead.
+# Add bundle-check as a required MR check in branch protection.
 
 workflow:
   auto_cancel:
     on_new_commit: interruptible
 
 stages:
-  - route
-  - analyze
-  - gatekeeper
+  - bundle
 
 .bundle-analyzer-base:
   image: node:20
@@ -26,13 +22,24 @@ stages:
     BUNDLE_ANALYZER_CONFIG: config.json
   before_script:
     - corepack enable
-    - yarn install
+    - YARN_CHECKSUM_BEHAVIOR=update yarn install
     - npx ai-bundle-analyzer validate-config --config $BUNDLE_ANALYZER_CONFIG
+
+.pages-publish-script:
+  script:
+    - |
+      if [ ! -f "public/bundle-reports/${CI_PIPELINE_ID}/index.html" ]; then
+        echo "No bundle visual report — skipping Pages artifact"
+        rm -rf public
+        exit 0
+      fi
+      echo "Publishing bundle report to GitLab Pages: ${CI_PAGES_URL}/bundle-reports/${CI_PIPELINE_ID}/"
+      ls -la "public/bundle-reports/${CI_PIPELINE_ID}/"
 
 # Trunk — push to main only: build all apps and upload baselines
 bundle-trunk:
   extends: .bundle-analyzer-base
-  stage: route
+  stage: bundle
   script:
     - npx ai-bundle-analyzer trunk --config $BUNDLE_ANALYZER_CONFIG
   artifacts:
@@ -42,34 +49,20 @@ bundle-trunk:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
 
-# MR routing — detect changes, classify significance, write routing.json
-bundle-route:
+# MR check — route, analyze or report-skip, gatekeeper in one job
+bundle-check:
   extends: .bundle-analyzer-base
-  stage: route
+  stage: bundle
   script:
-    - npx ai-bundle-analyzer route --config $BUNDLE_ANALYZER_CONFIG
+    - npx ai-bundle-analyzer check --config $BUNDLE_ANALYZER_CONFIG
   artifacts:
+    expose_as: 'Bundle analyzer report'
     reports:
-      dotenv: .bundle-analyzer/routing.env
-    paths:
-      - .bundle-analyzer/routing.json
-      - .bundle-analyzer/routing.env
-    expire_in: 1 day
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-
-# MR analyze — always runs; skips internally when routing=skip/manual-trigger
-bundle-analyze:
-  extends: .bundle-analyzer-base
-  stage: analyze
-  needs:
-    - job: bundle-route
-      artifacts: true
-  script:
-    - npx ai-bundle-analyzer analyze --config $BUNDLE_ANALYZER_CONFIG
-  artifacts:
+      dotenv: .bundle-analyzer/pages.env
     paths:
       - .bundle-analyzer/
+      - bundle-analyzer-report/
+      - public/
     expire_in: 1 week
   cache:
     key: bundler-$CI_COMMIT_REF_SLUG
@@ -79,41 +72,62 @@ bundle-analyze:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-# MR manual override — force build on skip/manual-trigger paths
-bundle-analyze-manual:
-  extends: bundle-analyze
+# Pages publish when bundle-check generated a report (build path).
+publish-bundle-report:
+  stage: bundle
+  extends: .pages-publish-script
+  needs:
+    - job: bundle-check
+      artifacts: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $BUNDLE_VISUAL_REPORT == "true"
+  pages:
+    expire_in: 1 week
+  environment:
+    name: bundle-report/$CI_PIPELINE_ID
+    url: $CI_PAGES_URL/bundle-reports/$CI_PIPELINE_ID/
+  artifacts:
+    paths:
+      - public
+
+# MR manual override — force build on skip/manual-trigger paths.
+# Pages deploy runs in THIS job (same workspace that wrote public/) — required on Sprinklr GitLab.
+bundle-check-manual:
+  extends: .bundle-analyzer-base
+  stage: bundle
+  needs:
+    - job: bundle-check
+      artifacts: true
   when: manual
   allow_failure: true
   script:
     - npx ai-bundle-analyzer analyze --config $BUNDLE_ANALYZER_CONFIG --force
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-
-# MR skip report — always runs; no-ops internally when routing=build
-bundle-report-skip:
-  extends: .bundle-analyzer-base
-  stage: analyze
-  needs:
-    - job: bundle-route
-      artifacts: true
-  script:
-    - npx ai-bundle-analyzer report-skip --config $BUNDLE_ANALYZER_CONFIG
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-
-# Required check resolver — always runs after analyze stage
-bundle-gatekeeper:
-  extends: .bundle-analyzer-base
-  stage: gatekeeper
-  needs:
-    - job: bundle-route
-      artifacts: true
-    - job: bundle-analyze
-      artifacts: true
-    - job: bundle-report-skip
-      optional: true
-  when: always
-  script:
-    - npx ai-bundle-analyzer gatekeeper --config $BUNDLE_ANALYZER_CONFIG
+    - |
+      if [ ! -f "public/bundle-reports/${CI_PIPELINE_ID}/index.html" ]; then
+        echo "No visual report generated — skipping Pages deployment"
+        rm -rf public
+      else
+        echo "Publishing bundle report to GitLab Pages: ${CI_PAGES_URL}/bundle-reports/${CI_PIPELINE_ID}/"
+        ls -la "public/bundle-reports/${CI_PIPELINE_ID}/"
+      fi
+  pages:
+    expire_in: 1 week
+  environment:
+    name: bundle-report/$CI_PIPELINE_ID
+    url: $CI_PAGES_URL/bundle-reports/$CI_PIPELINE_ID/
+  artifacts:
+    expose_as: 'Bundle analyzer report manual'
+    reports:
+      dotenv: .bundle-analyzer/pages.env
+    paths:
+      - .bundle-analyzer/
+      - bundle-analyzer-report/
+      - public/
+    expire_in: 1 week
+  cache:
+    key: bundler-$CI_COMMIT_REF_SLUG
+    paths:
+      - node_modules/.cache/metro
+      - .rspack-cache
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
