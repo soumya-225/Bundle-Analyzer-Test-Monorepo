@@ -83,9 +83,6 @@ publish-bundle-report:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $BUNDLE_VISUAL_REPORT == "true"
   pages:
     expire_in: 1 week
-  environment:
-    name: bundle-report/$CI_PIPELINE_ID
-    url: $CI_PAGES_URL/bundle-reports/$CI_PIPELINE_ID/
   artifacts:
     paths:
       - public
@@ -112,9 +109,6 @@ bundle-check-manual:
       fi
   pages:
     expire_in: 1 week
-  environment:
-    name: bundle-report/$CI_PIPELINE_ID
-    url: $CI_PAGES_URL/bundle-reports/$CI_PIPELINE_ID/
   artifacts:
     expose_as: 'Bundle analyzer report manual'
     reports:
