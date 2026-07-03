@@ -9,6 +9,7 @@ export default function App() {
   const total = computeTotal([5, 15, 25, 35]);
   const sorted = sortBy([3, 1, 2]);
   const grouped = chunk([1, 2, 3, 4, 5, 6], 2);
+  const tempVar = "for building baseline";
 
   return (
     <SafeAreaView style={styles.container}>
