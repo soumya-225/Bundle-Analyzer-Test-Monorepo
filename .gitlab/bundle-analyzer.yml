@@ -25,18 +25,26 @@ stages:
     - YARN_CHECKSUM_BEHAVIOR=update yarn install
     - npx ai-bundle-analyzer validate-config --config $BUNDLE_ANALYZER_CONFIG
 
-.pages-publish-script:
-  script:
-    - |
-      if [ ! -f "public/bundle-reports/${CI_PIPELINE_ID}/index.html" ]; then
-        echo "No bundle visual report — skipping Pages artifact"
-        rm -rf public
-        exit 0
-      fi
-      echo "Publishing bundle report to GitLab Pages: ${CI_PAGES_URL}/bundle-reports/${CI_PIPELINE_ID}/"
-      ls -la "public/bundle-reports/${CI_PIPELINE_ID}/"
+.pages-artifact-prep: &pages-artifact-prep
+  - |
+    mkdir -p public
+    if [ -f "public/bundle-reports/${CI_PIPELINE_ID}/index.html" ]; then
+      REPORT_PATH="bundle-reports/${CI_PIPELINE_ID}/"
+    elif [ -f "public/bundle-reports/${CI_PIPELINE_ID}/predicted/index.html" ]; then
+      REPORT_PATH="bundle-reports/${CI_PIPELINE_ID}/predicted/"
+    else
+      REPORT_PATH=""
+    fi
+    if [ -n "$REPORT_PATH" ]; then
+      echo "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><meta http-equiv=\"refresh\" content=\"0;url=${REPORT_PATH}\"><title>Bundle Analyzer</title></head><body><p><a href=\"${REPORT_PATH}\">Open bundle report</a></p></body></html>" > public/index.html
+      echo "Pages artifact ready — ${CI_PAGES_URL}/${REPORT_PATH}"
+      ls -laR public/
+    else
+      echo "<!DOCTYPE html><html><body><p>No bundle visual report for this pipeline.</p></body></html>" > public/index.html
+      echo "No bundle report content — placeholder public/index.html only"
+    fi
 
-# Trunk — push to main only: build all apps and upload baselines
+# Trunk — push to default branch: build affected apps and upload baselines
 bundle-trunk:
   extends: .bundle-analyzer-base
   stage: bundle
@@ -49,12 +57,17 @@ bundle-trunk:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
 
-# MR check — route, analyze or report-skip, gatekeeper in one job
+# MR check — route, analyze or report-skip, gatekeeper in one job.
+# Pages deploy MUST run in this job on Sprinklr GitLab (same workspace that writes public/).
 bundle-check:
   extends: .bundle-analyzer-base
   stage: bundle
   script:
     - npx ai-bundle-analyzer check --config $BUNDLE_ANALYZER_CONFIG
+    - *pages-artifact-prep
+  pages:
+    publish: public
+    expire_in: 1 week
   artifacts:
     expose_as: 'Bundle analyzer report'
     reports:
@@ -72,20 +85,22 @@ bundle-check:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-# Pages publish when bundle-check generated a report (build path).
+# Verify Pages artifact was produced by bundle-check (Sprinklr deploys from that job, not here).
 publish-bundle-report:
   stage: bundle
-  extends: .pages-publish-script
   needs:
     - job: bundle-check
       artifacts: true
+  script:
+    - |
+      if [ -f "public/index.html" ]; then
+        echo "Visual report Pages artifact present from bundle-check"
+        ls -laR public/ || true
+      else
+        echo "WARNING: No public/index.html in bundle-check artifacts"
+      fi
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $BUNDLE_VISUAL_REPORT == "true"
-  pages:
-    expire_in: 1 week
-  artifacts:
-    paths:
-      - public
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
 # MR manual override — force build on skip/manual-trigger paths.
 # Pages deploy runs in THIS job (same workspace that wrote public/) — required on Sprinklr GitLab.
@@ -98,16 +113,11 @@ bundle-check-manual:
   when: manual
   allow_failure: true
   script:
+    - rm -f "public/bundle-reports/${CI_PIPELINE_ID}/index.html"
     - npx ai-bundle-analyzer analyze --config $BUNDLE_ANALYZER_CONFIG --force
-    - |
-      if [ ! -f "public/bundle-reports/${CI_PIPELINE_ID}/index.html" ]; then
-        echo "No visual report generated — skipping Pages deployment"
-        rm -rf public
-      else
-        echo "Publishing bundle report to GitLab Pages: ${CI_PAGES_URL}/bundle-reports/${CI_PIPELINE_ID}/"
-        ls -la "public/bundle-reports/${CI_PIPELINE_ID}/"
-      fi
+    - *pages-artifact-prep
   pages:
+    publish: public
     expire_in: 1 week
   artifacts:
     expose_as: 'Bundle analyzer report manual'
