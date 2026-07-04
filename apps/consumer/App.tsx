@@ -2,6 +2,7 @@ import React from 'react';
 import { SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import { computeTotal, formatGreeting } from '@ba-test/sdk';
 import uniq from 'lodash/uniq';
+import axios from 'axios';
 
 import './src/unused';
 
@@ -9,6 +10,8 @@ export default function App() {
   const greeting = formatGreeting('Consumer');
   const total = computeTotal([10, 20, 30]);
   const uniqueValues = uniq([1, 2, 2, 3]);
+
+  void axios.get;
 
   return (
     <SafeAreaView style={styles.container}>
