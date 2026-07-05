@@ -13,7 +13,7 @@
     "trunk": "ai-bundle-analyzer trunk",
     "gatekeeper": "ai-bundle-analyzer gatekeeper",
     "report-skip": "ai-bundle-analyzer report-skip",
-    "refresh-bundle-analyzer": "cd \"../AI Bundle Analyzer\" && npm run build && npm pack --pack-destination ../bundle-analyzer-test-monorepo/vendor && cd ../bundle-analyzer-test-monorepo && YARN_CHECKSUM_BEHAVIOR=update yarn up ai-bundle-analyzer@file:./vendor/ai-bundle-analyzer-0.1.21.tgz"
+    "refresh-bundle-analyzer": "cd \"../AI Bundle Analyzer\" && npm run build && npm pack --pack-destination ../bundle-analyzer-test-monorepo/vendor && cd ../bundle-analyzer-test-monorepo && YARN_CHECKSUM_BEHAVIOR=update yarn up ai-bundle-analyzer@file:./vendor/ai-bundle-analyzer-0.1.22.tgz"
   },
   "dependencies": {
     "react": "18.3.1",
@@ -26,7 +26,7 @@
     "@babel/preset-typescript": "^7.26.0",
     "@react-native/babel-preset": "0.76.9",
     "@react-native/metro-config": "0.76.9",
-    "ai-bundle-analyzer": "file:./vendor/ai-bundle-analyzer-0.1.21.tgz",
+    "ai-bundle-analyzer": "file:./vendor/ai-bundle-analyzer-0.1.22.tgz",
     "metro": "0.81.4",
     "metro-config": "0.81.4",
     "typescript": "^5.8.3"
