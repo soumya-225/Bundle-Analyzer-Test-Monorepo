@@ -54,7 +54,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/generator@npm:^7.25.0, @babel/generator@npm:^7.29.7":
+"@babel/generator@npm:^7.25.0, @babel/generator@npm:^7.27.0, @babel/generator@npm:^7.29.7":
   version: 7.29.7
   resolution: "@babel/generator@npm:7.29.7"
   dependencies:
@@ -2206,10 +2206,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ai-bundle-analyzer@file:./vendor/ai-bundle-analyzer-0.1.16.tgz::locator=bundle-analyzer-test-monorepo%40workspace%3A.":
-  version: 0.1.16
-  resolution: "ai-bundle-analyzer@file:./vendor/ai-bundle-analyzer-0.1.16.tgz::locator=bundle-analyzer-test-monorepo%40workspace%3A."
+"ai-bundle-analyzer@file:./vendor/ai-bundle-analyzer-0.1.22.tgz::locator=bundle-analyzer-test-monorepo%40workspace%3A.":
+  version: 0.1.22
+  resolution: "ai-bundle-analyzer@file:./vendor/ai-bundle-analyzer-0.1.22.tgz::locator=bundle-analyzer-test-monorepo%40workspace%3A."
   dependencies:
+    "@babel/generator": ^7.27.0
     "@babel/parser": ^7.27.0
     "@babel/traverse": ^7.27.0
     "@babel/types": ^7.27.0
@@ -2228,7 +2229,7 @@ __metadata:
       optional: true
   bin:
     ai-bundle-analyzer: ./dist/cli/index.js
-  checksum: faeefbf71c071d88c382e928d5be6acb41c4e807f81468876bfac2870be9531a3cd4b115e47a40f712c99dbe9e9dedafa0dcc266f5128ca9a54cba467c1432ba
+  checksum: ed7c37c5819706249b65b8772f2f479b16ad0624081b9142d0c174c9f79818420b6979afb74fe6eaf201b46e3f06470dd8c817b8514aa97a2a8f072b26002916
   languageName: node
   linkType: hard
 
@@ -2583,7 +2584,7 @@ __metadata:
     "@babel/preset-typescript": ^7.26.0
     "@react-native/babel-preset": 0.76.9
     "@react-native/metro-config": 0.76.9
-    ai-bundle-analyzer: "file:./vendor/ai-bundle-analyzer-0.1.16.tgz"
+    ai-bundle-analyzer: "file:./vendor/ai-bundle-analyzer-0.1.22.tgz"
     metro: 0.81.4
     metro-config: 0.81.4
     react: 18.3.1
