@@ -2206,9 +2206,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ai-bundle-analyzer@file:./vendor/ai-bundle-analyzer-0.1.40.tgz::locator=bundle-analyzer-test-monorepo%40workspace%3A.":
-  version: 0.1.40
-  resolution: "ai-bundle-analyzer@file:./vendor/ai-bundle-analyzer-0.1.40.tgz::locator=bundle-analyzer-test-monorepo%40workspace%3A."
+"ai-bundle-analyzer@file:./vendor/ai-bundle-analyzer-0.1.41.tgz::locator=bundle-analyzer-test-monorepo%40workspace%3A.":
+  version: 0.1.41
+  resolution: "ai-bundle-analyzer@file:./vendor/ai-bundle-analyzer-0.1.41.tgz::locator=bundle-analyzer-test-monorepo%40workspace%3A."
   dependencies:
     "@babel/generator": ^7.27.0
     "@babel/parser": ^7.27.0
@@ -2230,7 +2230,7 @@ __metadata:
       optional: true
   bin:
     ai-bundle-analyzer: ./dist/cli/index.js
-  checksum: 261f4669503c9a388325ad93623959d688ac815762e4ba69ed8594b134a2ea3185e6cb7db90f227ea661b26d479bd9ecd363c64e14c465760adc892a94eeb12e
+  checksum: ce2239072ca9e0b05161bd7f89ca931bd069dd5cc319aa6dd3adae1be1ccf0fb10e5151ee98db55cf07bbdff287925e199a2fdced81040f49de9adba8291728b
   languageName: node
   linkType: hard
 
@@ -2585,7 +2585,7 @@ __metadata:
     "@babel/preset-typescript": ^7.26.0
     "@react-native/babel-preset": 0.76.9
     "@react-native/metro-config": 0.76.9
-    ai-bundle-analyzer: "file:./vendor/ai-bundle-analyzer-0.1.40.tgz"
+    ai-bundle-analyzer: "file:./vendor/ai-bundle-analyzer-0.1.41.tgz"
     metro: 0.81.4
     metro-config: 0.81.4
     react: 18.3.1
@@ -2832,6 +2832,7 @@ __metadata:
     axios: ^1.7.9
     lodash: 4.17.21
     ts-prune: ^0.10.3
+    uuid: ^9.0.0
   languageName: unknown
   linkType: soft
 
@@ -5835,6 +5836,15 @@ __metadata:
   version: 1.0.1
   resolution: "utils-merge@npm:1.0.1"
   checksum: c81095493225ecfc28add49c106ca4f09cdf56bc66731aa8dabc2edbbccb1e1bfe2de6a115e5c6a380d3ea166d1636410b62ef216bb07b3feb1cfde1d95d5080
+  languageName: node
+  linkType: hard
+
+"uuid@npm:^9.0.0":
+  version: 9.0.1
+  resolution: "uuid@npm:9.0.1"
+  bin:
+    uuid: dist/bin/uuid
+  checksum: 39931f6da74e307f51c0fb463dc2462807531dc80760a9bff1e35af4316131b4fc3203d16da60ae33f07fdca5b56f3f1dd662da0c99fea9aaeab2004780cc5f4
   languageName: node
   linkType: hard
 
