@@ -2229,7 +2229,7 @@ __metadata:
       optional: true
   bin:
     ai-bundle-analyzer: ./dist/cli/index.js
-  checksum: ed7c37c5819706249b65b8772f2f479b16ad0624081b9142d0c174c9f79818420b6979afb74fe6eaf201b46e3f06470dd8c817b8514aa97a2a8f072b26002916
+  checksum: f652f753e2c22ddca2d292eab71f99c5d60b04e0c9ec3298a6d520fc7c732b60a97297dd5e56187a7f1e82f132349cce6497306ef84799125375149e143eebe2
   languageName: node
   linkType: hard
 
