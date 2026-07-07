@@ -2206,9 +2206,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ai-bundle-analyzer@file:./vendor/ai-bundle-analyzer-0.1.22.tgz::locator=bundle-analyzer-test-monorepo%40workspace%3A.":
-  version: 0.1.22
-  resolution: "ai-bundle-analyzer@file:./vendor/ai-bundle-analyzer-0.1.22.tgz::locator=bundle-analyzer-test-monorepo%40workspace%3A."
+"ai-bundle-analyzer@file:./vendor/ai-bundle-analyzer-0.1.33.tgz::locator=bundle-analyzer-test-monorepo%40workspace%3A.":
+  version: 0.1.33
+  resolution: "ai-bundle-analyzer@file:./vendor/ai-bundle-analyzer-0.1.33.tgz::locator=bundle-analyzer-test-monorepo%40workspace%3A."
   dependencies:
     "@babel/generator": ^7.27.0
     "@babel/parser": ^7.27.0
@@ -2216,6 +2216,7 @@ __metadata:
     "@babel/types": ^7.27.0
     "@google/generative-ai": ^0.24.0
     commander: ^13.1.0
+    echarts: ^5.6.0
     p-limit: ^6.2.0
     simple-git: ^3.27.0
     zod: ^3.24.2
@@ -2229,7 +2230,7 @@ __metadata:
       optional: true
   bin:
     ai-bundle-analyzer: ./dist/cli/index.js
-  checksum: f652f753e2c22ddca2d292eab71f99c5d60b04e0c9ec3298a6d520fc7c732b60a97297dd5e56187a7f1e82f132349cce6497306ef84799125375149e143eebe2
+  checksum: 9853a1660718a303e836949b6c1fd6fd159f9dc14b43d3849cdd4b38ea3dad86822d3c60cb8a6dc036ee05c7f2e1b010c8827be86e767bb2df7989a9c663415e
   languageName: node
   linkType: hard
 
@@ -2584,7 +2585,7 @@ __metadata:
     "@babel/preset-typescript": ^7.26.0
     "@react-native/babel-preset": 0.76.9
     "@react-native/metro-config": 0.76.9
-    ai-bundle-analyzer: "file:./vendor/ai-bundle-analyzer-0.1.22.tgz"
+    ai-bundle-analyzer: "file:./vendor/ai-bundle-analyzer-0.1.33.tgz"
     metro: 0.81.4
     metro-config: 0.81.4
     react: 18.3.1
@@ -2943,6 +2944,16 @@ __metadata:
     es-errors: ^1.3.0
     gopd: ^1.2.0
   checksum: 149207e36f07bd4941921b0ca929e3a28f1da7bd6b6ff8ff7f4e2f2e460675af4576eeba359c635723dc189b64cdd4787e0255897d5b135ccc5d15cb8685fc90
+  languageName: node
+  linkType: hard
+
+"echarts@npm:^5.6.0":
+  version: 5.6.0
+  resolution: "echarts@npm:5.6.0"
+  dependencies:
+    tslib: 2.3.0
+    zrender: 5.6.1
+  checksum: 4b545444155f9457daa89a4ea45f9e08177a9a59d9df7e5ea5206f66e290964fb0a1a273b0dfdeb24a4aa264f6afc925918aa2b76190917abf390bef092ba95c
   languageName: node
   linkType: hard
 
@@ -5706,6 +5717,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"tslib@npm:2.3.0":
+  version: 2.3.0
+  resolution: "tslib@npm:2.3.0"
+  checksum: 8869694c26e4a7b56d449662fd54a4f9ba872c889d991202c74462bd99f10e61d5bd63199566c4284c0f742277736292a969642cc7b590f98727a7cae9529122
+  languageName: node
+  linkType: hard
+
 "tslib@npm:^2.0.1":
   version: 2.8.1
   resolution: "tslib@npm:2.8.1"
@@ -6006,5 +6024,14 @@ __metadata:
   version: 3.25.76
   resolution: "zod@npm:3.25.76"
   checksum: c9a403a62b329188a5f6bd24d5d935d2bba345f7ab8151d1baa1505b5da9f227fb139354b043711490c798e91f3df75991395e40142e6510a4b16409f302b849
+  languageName: node
+  linkType: hard
+
+"zrender@npm:5.6.1":
+  version: 5.6.1
+  resolution: "zrender@npm:5.6.1"
+  dependencies:
+    tslib: 2.3.0
+  checksum: 01caeac2d30f0083009aafa531ccb7fe991b6ac0ddd8134dc7b0015f794ed7e3d4fbfe5d32f61cb591014245eca15aeebcfc962cdebfe3829598f0c94ba3dc29
   languageName: node
   linkType: hard
