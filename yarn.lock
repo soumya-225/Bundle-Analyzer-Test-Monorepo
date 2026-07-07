@@ -2206,9 +2206,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ai-bundle-analyzer@file:./vendor/ai-bundle-analyzer-0.1.39.tgz::locator=bundle-analyzer-test-monorepo%40workspace%3A.":
-  version: 0.1.39
-  resolution: "ai-bundle-analyzer@file:./vendor/ai-bundle-analyzer-0.1.39.tgz::locator=bundle-analyzer-test-monorepo%40workspace%3A."
+"ai-bundle-analyzer@file:./vendor/ai-bundle-analyzer-0.1.40.tgz::locator=bundle-analyzer-test-monorepo%40workspace%3A.":
+  version: 0.1.40
+  resolution: "ai-bundle-analyzer@file:./vendor/ai-bundle-analyzer-0.1.40.tgz::locator=bundle-analyzer-test-monorepo%40workspace%3A."
   dependencies:
     "@babel/generator": ^7.27.0
     "@babel/parser": ^7.27.0
@@ -2230,7 +2230,7 @@ __metadata:
       optional: true
   bin:
     ai-bundle-analyzer: ./dist/cli/index.js
-  checksum: 123f23959095f31ac178066b12e211189984b8218eceb98d632869854e00d6fbc6fb71bf481f1346aff7689628425c49d038eb132a2f02cdf749cecfbdd5e1a3
+  checksum: 261f4669503c9a388325ad93623959d688ac815762e4ba69ed8594b134a2ea3185e6cb7db90f227ea661b26d479bd9ecd363c64e14c465760adc892a94eeb12e
   languageName: node
   linkType: hard
 
@@ -2585,7 +2585,7 @@ __metadata:
     "@babel/preset-typescript": ^7.26.0
     "@react-native/babel-preset": 0.76.9
     "@react-native/metro-config": 0.76.9
-    ai-bundle-analyzer: "file:./vendor/ai-bundle-analyzer-0.1.39.tgz"
+    ai-bundle-analyzer: "file:./vendor/ai-bundle-analyzer-0.1.40.tgz"
     metro: 0.81.4
     metro-config: 0.81.4
     react: 18.3.1
