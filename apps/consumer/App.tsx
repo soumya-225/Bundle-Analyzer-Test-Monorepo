@@ -3,6 +3,7 @@ import { SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import { computeTotal, formatGreeting } from '@ba-test/sdk';
 import uniq from 'lodash/uniq';
 import axios from 'axios';
+import a from 'src/a';
 
 import './src/unused';
 
