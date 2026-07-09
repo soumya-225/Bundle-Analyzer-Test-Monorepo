@@ -37,7 +37,7 @@
     "workspacePackages": ["@org/*"]
   },
   "narrative": {
-    "enabled": false,
+    "enabled": true,
     "provider": "org",
     "timeoutMs": 120000,
     "org": {
